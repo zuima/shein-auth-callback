@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>SHEIN 授权回跳</title>
+  <style>body{font:16px/1.7 sans-serif;max-width:640px;margin:8vh auto;padding:0 20px;color:#24352b}button{padding:10px 18px}output{display:block;margin:18px 0}</style>
+</head>
+<body>
+  <h1>SHEIN 授权回跳</h1>
+  <p id="status">正在检查授权结果…</p>
+  <button id="copy" hidden>复制临时令牌</button>
+  <output id="message"></output>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const token = params.get("tempToken");
+      history.replaceState(null, "", location.pathname);
+      const status = document.getElementById("status");
+      const button = document.getElementById("copy");
+      if (!token) {
+        status.textContent = "未收到临时令牌，请从 SHEIN 授权页面重新进入。";
+        return;
+      }
+      status.textContent = "已收到临时令牌。请尽快复制并在本机完成换取；请勿分享令牌。";
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(token);
+          document.getElementById("message").textContent = "已复制。";
+        } catch {
+          document.getElementById("message").textContent = "复制失败，请检查浏览器剪贴板权限。";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
